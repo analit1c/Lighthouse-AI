@@ -1,0 +1,12 @@
+# LIGHTKEEPER Visual Redesign Checkpoint
+
+## Completed (Green Zone)
+- **Main Menu (`Assets/Scenes/MainMenu.unity`)**: Left-aligned editorial layout preserving the lighthouse/sunset artwork, left slate scrim with warm amber accent edge, title divider, tagline, 9-sliced rounded buttons with primary Play accent bar, and matching Settings panel styling. All `MainMenuController` bindings preserved.
+- **HUD Layout (`Assets/Scenes/LIGHTKEEPER_Kilo_Experiment.unity`)**: Compacted `SurvivalHUD` (`268x134` at `24,-24`) and `InteractionPromptHUD` (`420x50` at `bottomOffset: 76`) on `Player - Low Poly Fisher`.
+- **Lighting & Post-Processing (`Assets/Scenes/LIGHTKEEPER_Kilo_Experiment.unity`, `Assets/Settings/DefaultVolumeProfile.asset`)**: Enabled URP post-processing + High SMAA + dithering on `Main Camera`; added `Global Volume` with ACES tonemapping, refined bloom (`threshold: 0.95`, `intensity: 0.45`), cool-shadow / warm-highlight split toning, and subtle vignette; shifted `Soft Afternoon Sun` to golden-hour angle `(32, 316, 0)` (`intensity: 1.45`); boosted `Warm Beacon Light` and `Campfire Glow`; added `Dock Lantern Glow` and `LH_DoorLanternGlow`.
+- **Ocean, Materials & Shoreline (`Assets/_Project/Materials/`, `LIGHTKEEPER_Kilo_Experiment.unity`)**: Reduced `OceanWater.mat` tiling from `78x78` to `28x28` with `_BumpScale: 0.42`, `_Smoothness: 0.87`, `_Metallic: 0.08`, and deep coastal teal-blue albedo to eliminate repetitive moiré striping; tuned `WarmSand.mat`, `TerracottaRoof.mat`, `LighthouseStone.mat`, `DarkWood.mat`, `NaturalWood.mat`, `IslandGrass.mat`, `ForestLeaves.mat`, `IslandCliff.mat`, `LighthouseRed.mat`, `LighthouseWhite.mat`; enabled `_EMISSION` on `BeaconCoreGlow.mat`, `FireGlow.mat`, and `WindowWarmGlow.mat`.
+- **Environment Polish & VFX (`LIGHTKEEPER_Kilo_Experiment.unity`)**: Added collider-free `WorldPolishDetails` (coastal shoreline boulders, stylized bushes, grass tufts, campfire bench/firewood/crate, lighthouse porch lantern/crates/rope/boulders, dock timber pile/crate/rope/flanking boulders) and prewarmed `Campfire Embers`, `Beacon Motes`, and `Island Fireflies` particle systems.
+
+## Blocked / Unfinished
+- Runtime-generated HUD, Pause Menu, and In-Game Settings UI styling lives in `.cs` scripts (Red Zone; untouched).
+- Scene-level `LIGHTKEEPER_Kilo_Experiment.unity` additions were not duplicated into `Assets/Scenes/LIGHTKEEPER_Main.unity` (shared materials and `DefaultVolumeProfile.asset` apply to both).
