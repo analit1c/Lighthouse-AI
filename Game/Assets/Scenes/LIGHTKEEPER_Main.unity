@@ -3890,6 +3890,8 @@ GameObject:
   - component: {fileID: 157609488}
   - component: {fileID: 157609487}
   - component: {fileID: 157609489}
+  - component: {fileID: 157609491}
+  - component: {fileID: 157609490}
   m_Layer: 0
   m_Name: Player - Low Poly Fisher
   m_TagString: Untagged
@@ -4097,6 +4099,42 @@ MonoBehaviour:
   rescueCooldown: 1
   returnHeightOffset: 0.15
   waterFallDamage: 10
+--- !u!114 &157609490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157609477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 763997c1b4ed9ef48a752418c0e2af9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerZombieCombat
+  range: 2.2
+  hitAngle: 100
+  cooldown: 0.9
+  damage: 10
+  targetMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  survival: {fileID: 0}
+  proceduralMovement: {fileID: 0}
+--- !u!114 &157609491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157609477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73672e696c5889f499d3ff724689e235, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombiePlayerTarget
 --- !u!1 &164850398
 GameObject:
   m_ObjectHideFlags: 0
@@ -8175,6 +8213,51 @@ CapsuleCollider:
   m_Height: 0.954405
   m_Direction: 1
   m_Center: {x: -0.0012159799, y: 0.0026299655, z: 0.010164291}
+--- !u!1 &367868604
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 367868606}
+  - component: {fileID: 367868605}
+  m_Layer: 0
+  m_Name: Zombie Navigation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &367868605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 367868604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec8db637cfc3e2f4f9b6ddd4b1a65440, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieSceneNavMesh
+  navMeshData: {fileID: 23800000, guid: 3e8953b1386752641ba905dad338af27, type: 2}
+--- !u!4 &367868606
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 367868604}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &369358647
 GameObject:
   m_ObjectHideFlags: 0
@@ -52760,6 +52843,65 @@ Animator:
   m_AnimatePhysics: 0
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
+--- !u!1 &953575553
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 953575555}
+  - component: {fileID: 953575554}
+  m_Layer: 0
+  m_Name: Zombie Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &953575554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 953575553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8a8f4a1b01ff514081794e59c4396b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieSpawner
+  zombiePrefab: {fileID: 4415534580398192624, guid: ddc99afb8d182144f85af5de4bace29e, type: 3}
+  player: {fileID: 157609478}
+  islandCenter: {x: 0, y: 0, z: 0}
+  islandExtents: {x: 21.598152, y: 4, z: 21.150097}
+  maxAlive: 2
+  spawnInterval: 60
+  testCooldownOverride: 0
+  testSpawnInterval: 3
+  minPlayerDistance: 12
+  attemptsPerSpawn: 24
+  navMeshSampleRadius: 2
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  clearanceHalfExtents: {x: 0.45, y: 0.9, z: 0.45}
+--- !u!4 &953575555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 953575553}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -52767,3 +52909,5 @@ SceneRoots:
   - {fileID: 2135187077}
   - {fileID: 1404189853}
   - {fileID: 492375955}
+  - {fileID: 367868606}
+  - {fileID: 953575555}
