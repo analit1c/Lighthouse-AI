@@ -1,3 +1,4 @@
+// AI-generated
 using System;
 using UnityEditor;
 using UnityEditor.SceneManagement;

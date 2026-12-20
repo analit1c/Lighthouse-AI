@@ -56,6 +56,7 @@ public class VideoSettingsUI : MonoBehaviour
         uiAudioSource.playOnAwake = false;
         uiAudioSource.loop = false;
         uiAudioSource.spatialBlend = 0f;
+        uiAudioSource.outputAudioMixerGroup = LightkeeperAudioMixerController.Instance?.GetGroup("SFX");
         uiAudioSource.ignoreListenerPause = true;
         uiAudioSource.volume = 0.32f;
 

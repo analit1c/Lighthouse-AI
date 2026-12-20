@@ -24,6 +24,7 @@ public class SpatialAudioEmitter : MonoBehaviour
 
         source.clip = clip;
         source.loop = true;
+        source.outputAudioMixerGroup = LightkeeperAudioMixerController.Instance?.GetGroup("Ambience");
 
         if (randomStartOffset && clip.length > 1f)
             source.time = Random.Range(0f, Mathf.Max(0.01f, clip.length - 0.1f));
@@ -43,6 +44,7 @@ public class SpatialAudioEmitter : MonoBehaviour
         source = GetComponent<AudioSource>();
         source.playOnAwake = false;
         source.loop = true;
+        source.outputAudioMixerGroup = LightkeeperAudioMixerController.Instance?.GetGroup("Ambience");
         source.spatialBlend = 1f;
         source.rolloffMode = AudioRolloffMode.Logarithmic;
         source.minDistance = minDistance;

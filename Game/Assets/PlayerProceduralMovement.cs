@@ -1,3 +1,4 @@
+// AI-generated
 using UnityEngine;
 
 [DisallowMultipleComponent]

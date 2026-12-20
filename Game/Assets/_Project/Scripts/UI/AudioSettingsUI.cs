@@ -1,3 +1,4 @@
+// AI-generated
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,6 +48,7 @@ public class AudioSettingsUI : MonoBehaviour
         sliderTickSource.playOnAwake = false;
         sliderTickSource.loop = false;
         sliderTickSource.spatialBlend = 0f;
+        sliderTickSource.outputAudioMixerGroup = LightkeeperAudioMixerController.Instance?.GetGroup("SFX");
 
         if (sliderTickClip == null)
             Debug.LogError("LIGHTKEEPER: Could not load slider tick sound.");
