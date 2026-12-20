@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8411493268708619491}
   - component: {fileID: 2115369988330482721}
   - component: {fileID: 6585271082253529803}
+  - component: {fileID: 7216395041183276401}
   m_Layer: 0
   m_Name: ZombieEnemy
   m_TagString: Untagged
@@ -135,6 +136,27 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   animator: {fileID: 3928325113472140995}
+  patrolRadius: 7
+  patrolArrivalDistance: 0.8
+  patrolPause: 1.25
+  patrolRetryDelay: 1
+  patrolSampleRadius: 2
+--- !u!114 &7216395041183276401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4415534580398192624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38a589089d2a4c4ba41492411b140a8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieAudioController
+  livingClip: {fileID: 8300000, guid: 7e95476f510169047a3b892fb7e43930, type: 3}
+  hitClip: {fileID: 8300000, guid: 69452657ecb41b34ea388fa46d66b712, type: 3}
+  deathClip: {fileID: 8300000, guid: b0dd8774f9425d2448e672c1a47ea38a, type: 3}
+  ambienceGroup: {fileID: -1404627895479769419, guid: 69fa5331e56ea034cbd99d395b8d0e75, type: 2}
 --- !u!1001 &7284479186748869479
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -202,7 +224,15 @@ PrefabInstance:
     - target: {fileID: 6022330682546867620, guid: 1dbdb6bc09bb98f41826d5eee15af888, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 70b91f66f0ba8d44db2346b66b13a0ef, type: 2}
+      objectReference: {fileID: 9100000, guid: 6e4e107e803d5d94898f1115c93fdaea, type: 2}
+    - target: {fileID: 7638172643861605763, guid: 1dbdb6bc09bb98f41826d5eee15af888, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.1331655
+      objectReference: {fileID: 0}
+    - target: {fileID: 7638172643861605763, guid: 1dbdb6bc09bb98f41826d5eee15af888, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.012348612
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -218,4 +248,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 392852264460064734, guid: 1dbdb6bc09bb98f41826d5eee15af888, type: 3}
   m_PrefabInstance: {fileID: 7284479186748869479}
   m_PrefabAsset: {fileID: 0}
-
