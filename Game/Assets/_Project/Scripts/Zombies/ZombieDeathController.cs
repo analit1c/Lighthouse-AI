@@ -28,6 +28,9 @@ public sealed class ZombieDeathController : MonoBehaviour
         if (dying) return;
         dying = true;
 
+        var animator = GetComponentInChildren<Animator>();
+        if (animator != null) animator.speed = 0f;
+
         var ai = GetComponent<ZombieAI>();
         if (ai != null) ai.enabled = false;
         var agent = GetComponent<NavMeshAgent>();

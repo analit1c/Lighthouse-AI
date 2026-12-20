@@ -5,7 +5,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent), typeof(ZombieHealth))]
 public sealed class ZombieAI : MonoBehaviour
 {
-    private enum State { Idle, Chase, Attack, Dead }
+    private enum State { Idle, Patrol, Chase, Attack, Dead }
 
     [SerializeField, Min(1f)] private float detectionRadius = 18f;
     [SerializeField, Min(.2f)] private float attackRange = 1.5f;
@@ -15,6 +15,11 @@ public sealed class ZombieAI : MonoBehaviour
     [SerializeField, Min(0f)] private float attackDamage = 5f;
     [SerializeField] private LayerMask lineOfSightMask = ~0;
     [SerializeField] private Animator animator;
+    [SerializeField, Min(2f)] private float patrolRadius = 7f;
+    [SerializeField, Min(.1f)] private float patrolArrivalDistance = .8f;
+    [SerializeField, Min(0f)] private float patrolPause = 1.25f;
+    [SerializeField, Min(.1f)] private float patrolRetryDelay = 1f;
+    [SerializeField, Min(.5f)] private float patrolSampleRadius = 2f;
 
     private NavMeshAgent agent;
     private ZombieHealth health;
@@ -23,9 +28,14 @@ public sealed class ZombieAI : MonoBehaviour
     private State state;
     private float nextAttack;
     private bool attacking;
+    private Vector3 patrolCenter;
+    private Vector3 patrolDestination;
+    private float nextPatrolAttemptTime;
+    private float patrolResumeTime;
+    private bool hasPatrolDestination;
+    private NavMeshPath patrolPath;
 
-    private static readonly int IdleHash = Animator.StringToHash("Idle");
-    private static readonly int WalkHash = Animator.StringToHash("WalkFWD");
+    private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
     private static readonly int Attack1Hash = Animator.StringToHash("Attack1");
     private static readonly int Attack2Hash = Animator.StringToHash("Attack2");
     private static readonly int TakeDamageHash = Animator.StringToHash("TakeDamage");
@@ -47,6 +57,8 @@ public sealed class ZombieAI : MonoBehaviour
         agent.enabled = true;
         if (!agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out var hit, 4f, agent.areaMask))
             agent.Warp(hit.position);
+        if (AgentReady) patrolCenter = agent.nextPosition;
+        patrolPath = new NavMeshPath();
     }
 
     private void OnDestroy()
@@ -57,7 +69,7 @@ public sealed class ZombieAI : MonoBehaviour
     private void OnDamaged(float amount)
     {
         if (health != null && !health.IsDead && animator != null)
-            animator.CrossFadeInFixedTime(TakeDamageHash, .08f);
+            animator.SetTrigger(TakeDamageHash);
     }
 
     private void Update()
@@ -69,16 +81,33 @@ public sealed class ZombieAI : MonoBehaviour
             return;
         }
 
+        // Let an attack windup finish, but do not keep following a target that has
+        // disappeared or moved outside detection range while the attack is active.
+        if (attacking)
+        {
+            bool targetStillInRange = HasValidTarget() &&
+                Vector3.Distance(transform.position, targetTransform.position) <= detectionRadius;
+            if (!targetStillInRange)
+            {
+                StopAgentAndResetPath();
+                UpdateMovementParameter();
+                return;
+            }
+        }
+
+        if (HasValidTarget() && !attacking &&
+            Vector3.Distance(transform.position, targetTransform.position) > detectionRadius)
+        {
+            target = null;
+            targetTransform = null;
+            hasPatrolDestination = false;
+            StopAgentAndResetPath();
+        }
+
         if (!HasValidTarget()) FindTarget();
         if (!HasValidTarget())
         {
-            SetState(State.Idle);
-            EnsureLocomotion(IdleHash);
-            if (AgentReady)
-            {
-                agent.isStopped = true;
-                agent.ResetPath();
-            }
+            UpdatePatrol();
             return;
         }
 
@@ -86,17 +115,18 @@ public sealed class ZombieAI : MonoBehaviour
         if (distance > attackRange)
         {
             SetState(State.Chase);
-            EnsureLocomotion(WalkHash);
             if (AgentReady)
             {
                 agent.isStopped = false;
                 if (NavMesh.SamplePosition(targetTransform.position, out var hit, 2f, agent.areaMask))
                     agent.SetDestination(hit.position);
             }
+            UpdateMovementParameter();
             return;
         }
 
         if (AgentReady) agent.isStopped = true;
+        UpdateMovementParameter();
         FaceTarget();
         if (attacking) return;
         if (Time.time >= nextAttack) StartCoroutine(Attack());
@@ -106,7 +136,8 @@ public sealed class ZombieAI : MonoBehaviour
     private bool HasValidTarget()
     {
         // Check the Unity Transform first: interface references do not use Unity's destroyed-object null semantics.
-        if (targetTransform == null || target == null)
+        if (targetTransform == null || target == null ||
+            target is not MonoBehaviour targetComponent || !targetComponent.isActiveAndEnabled)
         {
             target = null;
             targetTransform = null;
@@ -141,30 +172,130 @@ public sealed class ZombieAI : MonoBehaviour
 
     private void SetState(State next)
     {
-        if (state == next) return;
         state = next;
-        if (animator == null) return;
-        animator.CrossFadeInFixedTime(next == State.Chase ? WalkHash : IdleHash, .15f);
     }
 
-    // Imported locomotion clips are non-looping. Restart the expected state at its end,
-    // while letting attack and damage one-shots finish without interruption.
-    private void EnsureLocomotion(int desiredHash)
+    private void UpdatePatrol()
     {
-        if (animator == null || attacking) return;
-
-        if (animator.IsInTransition(0))
+        if (!AgentReady)
         {
-            var next = animator.GetNextAnimatorStateInfo(0);
-            if (next.shortNameHash == desiredHash && next.normalizedTime < 1f) return;
-            if (next.shortNameHash == TakeDamageHash && next.normalizedTime < 1f) return;
+            SetState(State.Idle);
+            UpdateMovementParameter();
+            return;
         }
 
-        var current = animator.GetCurrentAnimatorStateInfo(0);
-        if (current.shortNameHash == TakeDamageHash && current.normalizedTime < 1f) return;
-        if (current.shortNameHash == desiredHash && current.normalizedTime < 1f) return;
+        if (Time.time < patrolResumeTime || Time.time < nextPatrolAttemptTime)
+        {
+            agent.isStopped = true;
+            SetState(State.Idle);
+            UpdateMovementParameter();
+            return;
+        }
 
-        animator.CrossFadeInFixedTime(desiredHash, .12f, 0);
+        if (hasPatrolDestination)
+        {
+            if (agent.pathPending)
+            {
+                agent.isStopped = false;
+                SetState(State.Patrol);
+                UpdateMovementParameter();
+                return;
+            }
+
+            if (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete ||
+                (agent.destination - patrolDestination).sqrMagnitude > .25f)
+            {
+                hasPatrolDestination = false;
+                nextPatrolAttemptTime = Time.time + patrolRetryDelay;
+                StopAgentAndResetPath();
+                UpdateMovementParameter();
+                return;
+            }
+
+            float arrivalDistance = Mathf.Max(patrolArrivalDistance, agent.stoppingDistance + .1f);
+            if (!agent.hasPath || agent.remainingDistance <= arrivalDistance)
+            {
+                if (agent.velocity.sqrMagnitude <= .04f)
+                {
+                    hasPatrolDestination = false;
+                    patrolResumeTime = Time.time + patrolPause;
+                    StopAgentAndResetPath();
+                    SetState(State.Idle);
+                    UpdateMovementParameter();
+                    return;
+                }
+            }
+
+            agent.isStopped = false;
+            SetState(State.Patrol);
+            UpdateMovementParameter();
+            return;
+        }
+
+        if (!TryChoosePatrolDestination())
+        {
+            nextPatrolAttemptTime = Time.time + patrolRetryDelay;
+            agent.isStopped = true;
+            SetState(State.Idle);
+            UpdateMovementParameter();
+            return;
+        }
+
+        agent.isStopped = false;
+        if (!agent.SetDestination(patrolDestination))
+        {
+            hasPatrolDestination = false;
+            nextPatrolAttemptTime = Time.time + patrolRetryDelay;
+            StopAgentAndResetPath();
+            SetState(State.Idle);
+            UpdateMovementParameter();
+            return;
+        }
+
+        hasPatrolDestination = true;
+        SetState(State.Patrol);
+        UpdateMovementParameter();
+    }
+
+    private bool TryChoosePatrolDestination()
+    {
+        if (patrolPath == null) patrolPath = new NavMeshPath();
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            Vector2 offset = Random.insideUnitCircle * patrolRadius;
+            Vector3 candidate = patrolCenter + new Vector3(offset.x, 0f, offset.y);
+            if (!NavMesh.SamplePosition(candidate, out var hit, patrolSampleRadius, agent.areaMask)) continue;
+            if ((hit.position - patrolCenter).sqrMagnitude > patrolRadius * patrolRadius) continue;
+            if ((hit.position - agent.nextPosition).sqrMagnitude < 4f) continue;
+            if (!NavMesh.CalculatePath(agent.nextPosition, hit.position, agent.areaMask, patrolPath) ||
+                patrolPath.status != NavMeshPathStatus.PathComplete) continue;
+
+            patrolDestination = hit.position;
+            return true;
+        }
+        return false;
+    }
+
+    private void StopAgentAndResetPath()
+    {
+        if (!AgentReady) return;
+        agent.isStopped = true;
+        agent.ResetPath();
+    }
+
+    private void UpdateMovementParameter()
+    {
+        if (animator == null) return;
+
+        float speed = 0f;
+        if (AgentReady && !agent.isStopped && !agent.pathPending)
+        {
+            float actualSpeed = agent.velocity.magnitude;
+            if (actualSpeed < .05f) actualSpeed = agent.desiredVelocity.magnitude;
+            speed = Mathf.Clamp01(actualSpeed / Mathf.Max(.1f, moveSpeed));
+        }
+
+        animator.SetFloat(MoveSpeedHash, speed, .12f, Time.deltaTime);
     }
 
     private void FaceTarget()
@@ -181,7 +312,7 @@ public sealed class ZombieAI : MonoBehaviour
         attacking = true;
         state = State.Attack;
         if (animator != null)
-            animator.CrossFadeInFixedTime(Random.value < .5f ? Attack1Hash : Attack2Hash, .1f);
+            animator.SetTrigger(Random.value < .5f ? Attack1Hash : Attack2Hash);
 
         yield return new WaitForSeconds(attackWindup);
 
