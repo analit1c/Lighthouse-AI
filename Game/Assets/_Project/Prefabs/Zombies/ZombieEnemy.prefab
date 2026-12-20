@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2115369988330482721}
   - component: {fileID: 6585271082253529803}
   - component: {fileID: 7216395041183276401}
+  - component: {fileID: 8146073934158629042}
   m_Layer: 0
   m_Name: ZombieEnemy
   m_TagString: Untagged
@@ -248,3 +249,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 392852264460064734, guid: 1dbdb6bc09bb98f41826d5eee15af888, type: 3}
   m_PrefabInstance: {fileID: 7284479186748869479}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8146073934158629042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4415534580398192624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efa328a4250842bc88a908e11e43e789, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieDayNightBehavior
+  morning:
+    speed: 0.65
+    idle: 1.5
+    activity: 0.7
+  day:
+    speed: 1
+    idle: 1
+    activity: 1
+  night:
+    speed: 1.35
+    idle: 0.5
+    activity: 1.5

@@ -34,6 +34,8 @@ public sealed class ZombieAI : MonoBehaviour
     private float patrolResumeTime;
     private bool hasPatrolDestination;
     private NavMeshPath patrolPath;
+    private float dayNightSpeedMultiplier = 1f;
+    private float dayNightPatrolScale = 1f;
 
     private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
     private static readonly int Attack1Hash = Animator.StringToHash("Attack1");
@@ -47,8 +49,18 @@ public sealed class ZombieAI : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<ZombieHealth>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
-        if (agent != null) agent.speed = moveSpeed;
+        if (agent != null) agent.speed = moveSpeed * dayNightSpeedMultiplier;
         if (health != null) health.Damaged += OnDamaged;
+    }
+
+    public void SetDayNightModifiers(float speed, float idle, float activity)
+    {
+        float scale = Mathf.Max(.01f, idle) / Mathf.Max(.01f, activity);
+        if (patrolResumeTime > Time.time)
+            patrolResumeTime = Time.time + (patrolResumeTime - Time.time) * scale / dayNightPatrolScale;
+        dayNightPatrolScale = scale;
+        dayNightSpeedMultiplier = Mathf.Max(.01f, speed);
+        if (agent != null) agent.speed = moveSpeed * dayNightSpeedMultiplier;
     }
 
     private void Start()
@@ -218,7 +230,7 @@ public sealed class ZombieAI : MonoBehaviour
                 if (agent.velocity.sqrMagnitude <= .04f)
                 {
                     hasPatrolDestination = false;
-                    patrolResumeTime = Time.time + patrolPause;
+                    patrolResumeTime = Time.time + patrolPause * dayNightPatrolScale;
                     StopAgentAndResetPath();
                     SetState(State.Idle);
                     UpdateMovementParameter();
@@ -292,7 +304,7 @@ public sealed class ZombieAI : MonoBehaviour
         {
             float actualSpeed = agent.velocity.magnitude;
             if (actualSpeed < .05f) actualSpeed = agent.desiredVelocity.magnitude;
-            speed = Mathf.Clamp01(actualSpeed / Mathf.Max(.1f, moveSpeed));
+            speed = Mathf.Clamp01(actualSpeed / Mathf.Max(.1f, moveSpeed * dayNightSpeedMultiplier));
         }
 
         animator.SetFloat(MoveSpeedHash, speed, .12f, Time.deltaTime);

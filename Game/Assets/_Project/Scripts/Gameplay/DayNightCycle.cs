@@ -8,6 +8,7 @@ public class DayNightCycle : MonoBehaviour
 
     private Light sun;
     private float timeOfDay = 0.125f;
+    public float TimeOfDay => timeOfDay;
 
     private readonly Color dayAmbient = new Color(0.58f, 0.61f, 0.57f);
     private readonly Color nightAmbient = new Color(0.055f, 0.075f, 0.13f);
