@@ -97,6 +97,8 @@ public class LighthouseUpgradeController : MonoBehaviour
         ApplyUpgrades();
 
         message = "Lighthouse upgraded!";
+        if (RangeLevel >= 5 && IntensityLevel >= 5)
+            LighthouseEndScreen.Show();
         return true;
     }
 
